@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Depths</title>
+<meta name="description" content="A pixel-art dungeon crawler for your phone. Your lantern oil is both your light and your clock.">
+<link rel="icon" href="play/icon-192.png">
+<style>
+@font-face{font-family:'Press Start 2P';src:url(play/font.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--ink:#120c07;--parch:#ead9b6;--line:#2b1f14;--gold:#ffd34e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--parch);font:17px/1.6 system-ui,sans-serif}
+h1,h2,.b{font-family:'Press Start 2P',monospace;font-weight:400}
+h1{font-size:clamp(24px,6vw,48px);line-height:1.2;margin:0 0 16px;color:#fff3d6}
+h2{font-size:18px;line-height:1.5;margin:0 0 12px}
+.w{max-width:1080px;margin:auto;padding:0 20px}
+header{padding:clamp(250px,36vw,400px) 0 36px;background:linear-gradient(#120c0700 30%,#120c07 88%),url(shot-crypt.png) top center/max(100%,760px) auto no-repeat;image-rendering:pixelated}
+header p{max-width:34em;margin:0 0 24px}
+.b{display:inline-block;background:var(--gold);color:var(--line);padding:16px 18px;font-size:13px;line-height:1.4;text-decoration:none;box-shadow:5px 5px 0 #7a4a16}
+.b:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.get{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:start}
+.get section{background:var(--parch);color:var(--line);padding:24px}
+.get ol{padding-left:1.3em;margin:20px 0 0}.get li{margin-bottom:8px}
+.get section p{margin:14px 0 0}
+body.ios .ios{order:-1}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:48px auto}
+.pics img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.more{padding-bottom:60px;max-width:760px;margin-left:auto;margin-right:auto}
+.more a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Lantern Depths</h1>
+<p>Five worlds, twenty floors and one lantern. Your oil is both your light and your clock, so take your turn wisely. Free, no ads, and it plays without internet.</p></div></header>
+<main>
+<div class="w get">
+<section class="android"><h2>Android</h2><a class="b" href="LanternDepths.apk" download>Download the app</a>
+<ol><li>Open the downloaded file.</li><li>If Android asks, allow your browser to install apps.</li><li>Tap Install.</li></ol>
+<p>Android shows a warning because the app is not from the Play Store. It asks for no internet access. Needs Android 7 or newer.</p></section>
+<section class="ios"><h2>iPhone and iPad</h2><a class="b" href="play/">Open the game</a>
+<ol><li>Open it in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Start it from the new icon and turn your phone sideways.</li></ol>
+<p>Apple does not allow app downloads from websites, so this installs straight from Safari instead. Open it once with internet, and after that it works offline.</p></section>
+</div>
+<div class="w pics">
+<img src="shot-forest.png" width="1688" height="780" alt="The hero surrounded by bushes and wolves in the forest world">
+<img src="shot-boss.png" width="1688" height="780" alt="The Frost Matron marking the tiles she is about to strike">
+<img src="shot-core.png" width="1688" height="780" alt="Lava and fire creatures in the Heartflame Core">
+</div>
+<div class="w more"><h2>Already playing somewhere else?</h2>
+<p>On the title screen, tap Move progress. Copy the code from your old device and paste it into the new one. Your saved run, lamplight, upgrades and heroes come with you.</p>
+<p>On a computer? <a href="play/">Play in your browser</a>.</p></div>
+</main>
+<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.body.classList.add('ios')</script>
+</body>
+</html>

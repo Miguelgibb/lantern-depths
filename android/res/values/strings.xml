@@ -1,0 +1,2 @@
+<resources><string name="app_name">Lantern Depths</string><color name="ink">#120C07</color>
+<style name="Game" parent="@android:style/Theme.Material.NoActionBar.Fullscreen"><item name="android:windowBackground">@color/ink</item><item name="android:colorPrimaryDark">@color/ink</item></style></resources>
