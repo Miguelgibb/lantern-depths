@@ -1350,10 +1350,7 @@ function endTurn() {
     else if (Math.random() < .25) step(m, 0);
   }
   // companions
-  for (const pet of G.pets || []) if (pet.k === 'cinder' && G.turn % 2 === 0 && G.mode === 'play') {
-    const m = G.mons.find(o => Math.abs(o.x - pet.x) + Math.abs(o.y - pet.y) === 1 && VIS[idx(o.x, o.y)]);
-    if (m) { if (!G.bit) { G.bit = 1; msg('Cinder bites!'); } hitMon(m, 1, false); }
-  }
+  petsFight();
   if (G.ch === 'fen' && G.turn % 3 === 0 && G.mode === 'play') {
     const m = G.mons.find(o => Math.abs(o.x - p.x) + Math.abs(o.y - p.y) === 1);
     if (m) { burst(m.x, m.y, '#d8ff6a', 5); hitMon(m, 1, false); }
@@ -1625,7 +1622,7 @@ const ACT = {
   'cinder-join': () => {
     const it = G.npc; G.items = G.items.filter(i => i !== it); G.flies = G.flies.filter(f => !(f.kind === 'lamp' && f.x === it.x && f.y === it.y));
     G.pets.push({ k: 'cinder', x: it.x, y: it.y }); G.q.cinder = 1; burst(it.x, it.y, '#ff9a3a', 10);
-    say([['', 'Cinder joins you! He follows close behind and bites monsters next to him.']]);
+    say([['', 'Cinder joins you! He runs at monsters near you, bites them and holds them for a turn. His bite grows as you go deeper.']]);
   },
   'ys-yes': () => { G.q.ys = 1; say([['ysolde', 'Wonderful! Two scraps on this floor. Mind the ice, it is very slippery. That is a professional opinion.']]); },
   'ys-no': () => { G.q.ys = -1; say([['ysolde', 'Oh. Well. If you change your mind, I will be right here. Freezing.']]); },
@@ -1672,6 +1669,7 @@ function buildReport(result) {
     `Slain: ${G.kills}${G.kills ? ' (' + top(S.kills, 4).map(([k, v]) => `${v} ${k}`).join(', ') + ')' : ''}. Elites: ${S.elites}. Bosses: ${S.bosses}.`,
     dmgTot ? `Damage taken: ${dmgTot}. Biggest sources: ${top(S.dmg, 3).map(([k, v]) => `${k} (${v})`).join('; ')}.` : 'You took no damage at all.',
     `Belt: ${S.potions} potions drunk, ${S.flasks} flasks poured, ${S.flares} flares (${S.flareHits} foes caught). Last-gasp saves: ${S.saves}.`,
+    S.bites ? `Cinder's bites: ${S.bites} damage.` : '',
     `Crits: ${S.crits}. Gold: ${S.goldIn} found, ${S.goldOut} spent, ${p.gold} left.`,
     `Turns in the dark: ${S.dark}. Close calls at 1 heart or less: ${S.low}.`,
     `Relics: ${G.relics.length ? G.relics.map(k => RELICS[k].name).join(', ') : 'none'}.`,
@@ -1721,7 +1719,7 @@ function epilogue() {
 }
 function questLog() {
   const q = G.q || {}, L = [];
-  if (q.bram === 1) L.push(q.cinder ? "Bram's hound: Cinder is with you." : "Bram's hound: find Cinder on the floor below Bram.");
+  if (q.bram === 1) L.push(q.cinder ? "Bram's hound: Cinder is with you. His bite does " + biteDmg() + " damage." : "Bram's hound: find Cinder on the floor below Bram.");
   if (q.ys === 1) L.push(q.ysDone ? "Ysolde's map: complete." : `Ysolde's map: ${G.scraps || 0}/3 scraps. She waits by the stairs on floor 7.`);
   if (q.moss) L.push(q.moss === 2 ? "Moss's riddle: solved." : "Moss's riddle: a lovely guess, at least.");
   if (q.ketta === 1) L.push("Ketta's deal: she will strike when the Pharaoh wakes.");
@@ -1734,6 +1732,39 @@ function snapPet(pet) {
     if (walk(tileAt(x, y)) && !monAt(x, y) && !G.items.some(i => (i.k === 'npc' || i.k === 'merchant' || (i.k === 'chest' && !i.open)) && i.x === x && i.y === y)) { pet.x = x; pet.y = y; return; }
   }
   pet.x = p.x; pet.y = p.y;
+}
+// Cinder runs up to three steps to a monster near you and bites it. His bite grows as you go deeper,
+// and the first bite holds a monster in place for a turn. Bosses are too big to hold and take half.
+function biteDmg() { return 2 + Math.floor(G.floor / 5); }
+function petsFight() {
+  const p = G.p;
+  (G.pets || []).forEach((pet, n) => {
+    if (pet.k !== 'cinder' || pet.x == null || G.mode !== 'play') return;
+    if (monAt(pet.x, pet.y)) snapPet(pet); // something stepped onto him
+    if (G.turn < (pet.next || 0)) return;
+    const seen = {}, q = [[pet.x, pet.y, 0]]; seen[idx(pet.x, pet.y)] = 1;
+    while (q.length) {
+      const [x, y, d] = q.shift();
+      const onYou = x === p.x && y === p.y;
+      const m = !onYou && G.mons.find(o => o.awake && VIS[idx(o.x, o.y)] && Math.abs(o.x - x) + Math.abs(o.y - y) === 1 && Math.hypot(o.x - p.x, o.y - p.y) <= 3.5);
+      if (m) {
+        const boss = MD[m.k].boss;
+        pet.x = x; pet.y = y; pet.next = G.turn + 2;
+        nudge('pet' + n, m.x - x, m.y - y, .5); burst(m.x, m.y, '#ff9a3a', 6);
+        if (!boss && !m.held) { m.held = 1; m.stun = Math.max(m.stun || 0, 1); }
+        if (!G.bit) { G.bit = 1; msg(boss ? 'Cinder bites!' : 'Cinder pounces and holds it for a turn!'); }
+        const bite = boss ? Math.ceil(biteDmg() / 2) : biteDmg();
+        if (G.stats) G.stats.bites = (G.stats.bites || 0) + Math.min(bite, m.hp);
+        hitMon(m, bite, false);
+        return;
+      }
+      if (d < 3) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = x + dx, b = y + dy, k = idx(a, b);
+        if (seen[k] || (blocked(a, b) && !(a === p.x && b === p.y))) continue;
+        seen[k] = 1; q.push([a, b, d + 1]);
+      }
+    }
+  });
 }
 function petsMove() {
   const p = G.p, pv = G.prev; G.prev = null;
